@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Bridge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Task Bridge</h1>
+      <p class="subtitle">Frontend ↔ Java Backend Learning Board</p>
+    </header>
+
+    <form id="task-form" class="task-form">
+      <input
+        type="text"
+        id="task-input"
+        placeholder="Add a new task..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Add</button>
+    </form>
+
+    <ul id="task-list" class="task-list"></ul>
+    <p id="empty-state" class="empty-state">No tasks yet. Add one above.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
