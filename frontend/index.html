@@ -7,26 +7,29 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="container">
-    <header>
-      <h1>Task Bridge</h1>
-      <p class="subtitle">Frontend ↔ Java Backend Learning Board</p>
-    </header>
+  <p id="status-message" class="status-message" aria-live="polite"></p>
 
-    <form id="task-form" class="task-form">
-      <input
-        type="text"
-        id="task-input"
-        placeholder="Add a new task..."
-        autocomplete="off"
-        required
-      />
-      <button type="submit">Add</button>
-    </form>
+  <div id="app-content">
+    <main class="container">
+      <header>
+        <h1>Task Bridge</h1>
+        <p class="subtitle">Frontend - Java Backend Learning Board</p>
+      </header>
 
-    <ul id="task-list" class="task-list"></ul>
-    <!-- <p id="empty-state" class="empty-state">No tasks yet. Add one above.</p> -->
-  </main>
+      <form id="task-form" class="task-form">
+        <input
+          type="text"
+          id="task-input"
+          placeholder="Add a new task..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit">Add</button>
+      </form>
+
+      <ul id="task-list" class="task-list"></ul>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -3,20 +3,40 @@ const API_URL = "http://localhost:8080/api/tasks";
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
 const taskList = document.getElementById("task-list");
+const statusMessage = document.getElementById("status-message");
+const appContent = document.getElementById("app-content");
 
 let tasks = [];
 
+function setAppVisible(isVisible) {
+  if (!appContent) return;
+  appContent.style.display = isVisible ? "" : "none";
+}
+
+function setStatus(message = "", isError = false) {
+  if (!statusMessage) return;
+  statusMessage.textContent = message;
+  statusMessage.classList.toggle("error", Boolean(message && isError));
+}
+
 async function fetchTasks() {
+  setAppVisible(false);
+  setStatus("Connecting to server...");
+
   try {
     const response = await fetch(API_URL);
     if (!response.ok) {
-      throw new Error(`GET /api/tasks failed with status ${response.status}`);
+      throw new Error(`Server responded with ${response.status}`);
     }
     const data = await response.json();
     tasks = Array.isArray(data) ? data : [];
+    setStatus("");
+    setAppVisible(true);
     renderTasks();
   } catch (error) {
     console.error("Error fetching tasks:", error);
+    setAppVisible(false);
+    setStatus("Error: Unable to connect to the server at http://localhost:8080/api/tasks.", true);
   }
 }
 
@@ -31,13 +51,15 @@ async function addTask(title) {
       body: JSON.stringify({ title: cleanTitle }),
     });
     if (!response.ok) {
-      throw new Error(`POST /api/tasks failed with status ${response.status}`);
+      throw new Error(`Failed to add task (${response.status})`);
     }
     const created = await response.json();
     tasks.push(created);
+    setStatus("");
     renderTasks();
   } catch (error) {
     console.error("Error adding task:", error);
+    setStatus("Failed to add task. Check that the backend is running.", true);
   }
 }
 
@@ -47,13 +69,15 @@ async function toggleTask(id) {
       method: "PATCH",
     });
     if (!response.ok) {
-      throw new Error(`PATCH /api/tasks/${id}/toggle failed with status ${response.status}`);
+      throw new Error(`Failed to update task (${response.status})`);
     }
     const updated = await response.json();
     tasks = tasks.map((task) => (task.id === id ? updated : task));
+    setStatus("");
     renderTasks();
   } catch (error) {
     console.error("Error toggling task:", error);
+    setStatus("Failed to update task status.", true);
   }
 }
 
@@ -63,12 +87,14 @@ async function deleteTask(id) {
       method: "DELETE",
     });
     if (!response.ok) {
-      throw new Error(`DELETE /api/tasks/${id} failed with status ${response.status}`);
+      throw new Error(`Failed to delete task (${response.status})`);
     }
     tasks = tasks.filter((task) => task.id !== id);
+    setStatus("");
     renderTasks();
   } catch (error) {
     console.error("Error deleting task:", error);
+    setStatus("Failed to delete task.", true);
   }
 }
 
