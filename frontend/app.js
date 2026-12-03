@@ -1,17 +1,87 @@
+const API_URL = "http://localhost:8080/api/tasks";
+
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
 const taskList = document.getElementById("task-list");
-const emptyState = document.getElementById("empty-state");
 
-// Temporary in-memory state (will be replaced by Java REST API calls)
-let tasks = [
-  { id: 1, title: "Build frontend UI", completed: true },
-  { id: 2, title: "Connect Java Spring Boot backend", completed: false }
-];
+let tasks = [];
+
+async function fetchTasks() {
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) {
+      throw new Error(`GET /api/tasks failed with status ${response.status}`);
+    }
+    const data = await response.json();
+    tasks = Array.isArray(data) ? data : [];
+    renderTasks();
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+  }
+}
+
+async function addTask(title) {
+  const cleanTitle = title.trim();
+  if (!cleanTitle) return;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: cleanTitle }),
+    });
+    if (!response.ok) {
+      throw new Error(`POST /api/tasks failed with status ${response.status}`);
+    }
+    const created = await response.json();
+    tasks.push(created);
+    renderTasks();
+  } catch (error) {
+    console.error("Error adding task:", error);
+  }
+}
+
+async function toggleTask(id) {
+  try {
+    const response = await fetch(`${API_URL}/${id}/toggle`, {
+      method: "PATCH",
+    });
+    if (!response.ok) {
+      throw new Error(`PATCH /api/tasks/${id}/toggle failed with status ${response.status}`);
+    }
+    const updated = await response.json();
+    tasks = tasks.map((task) => (task.id === id ? updated : task));
+    renderTasks();
+  } catch (error) {
+    console.error("Error toggling task:", error);
+  }
+}
+
+async function deleteTask(id) {
+  try {
+    const response = await fetch(`${API_URL}/${id}`, {
+      method: "DELETE",
+    });
+    if (!response.ok) {
+      throw new Error(`DELETE /api/tasks/${id} failed with status ${response.status}`);
+    }
+    tasks = tasks.filter((task) => task.id !== id);
+    renderTasks();
+  } catch (error) {
+    console.error("Error deleting task:", error);
+  }
+}
 
 function renderTasks() {
   taskList.innerHTML = "";
-  emptyState.style.display = tasks.length === 0 ? "block" : "none";
+
+  if (tasks.length === 0) {
+    const emptyLi = document.createElement("li");
+    emptyLi.className = "empty-state";
+    emptyLi.textContent = "No tasks yet. Add one above.";
+    taskList.appendChild(emptyLi);
+    return;
+  }
 
   tasks.forEach((task) => {
     const li = document.createElement("li");
@@ -33,28 +103,6 @@ function renderTasks() {
   });
 }
 
-function addTask(title) {
-  const newTask = {
-    id: Date.now(),
-    title: title.trim(),
-    completed: false
-  };
-  tasks.push(newTask);
-  renderTasks();
-}
-
-function toggleTask(id) {
-  tasks = tasks.map((task) =>
-    task.id === id ? { ...task, completed: !task.completed } : task
-  );
-  renderTasks();
-}
-
-function deleteTask(id) {
-  tasks = tasks.filter((task) => task.id !== id);
-  renderTasks();
-}
-
 taskForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!taskInput.value.trim()) return;
@@ -62,5 +110,4 @@ taskForm.addEventListener("submit", (event) => {
   taskInput.value = "";
 });
 
-// Initial render
-renderTasks();
+fetchTasks();

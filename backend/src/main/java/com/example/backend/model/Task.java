@@ -3,12 +3,12 @@ package com.example.backend.model;
 public class Task {
     private Long id;
     private String title;
-    private boolean completed;
+    private Boolean completed;
 
     public Task() {
     }
 
-    public Task(Long id, String title, boolean completed) {
+    public Task(Long id, String title, Boolean completed) {
         this.id = id;
         this.title = title;
         this.completed = completed;
@@ -30,11 +30,11 @@ public class Task {
         this.title = title;
     }
 
-    public boolean isCompleted() {
-        return completed;
+    public Boolean isCompleted() {
+        return completed != null && completed;
     }
 
-    public void setCompleted(boolean completed) {
+    public void setCompleted(Boolean completed) {
         this.completed = completed;
     }
 }
