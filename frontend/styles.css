@@ -1,4 +1,6 @@
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -13,6 +15,48 @@ body {
   align-items: center;
   padding: 3rem 1rem;
   min-height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.connection-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 22vh;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+}
+
+.retry-btn {
+  background-color: #f4f4f5;
+  border: 1px solid #f4f4f5;
+  border-radius: 8px;
+  color: #000000;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.55rem 1.25rem;
+  transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.retry-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.retry-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.retry-btn:disabled {
+  background-color: #09090b;
+  border-color: #27272a;
+  color: #a1a1aa;
+  cursor: not-allowed;
 }
 
 #app-content {
@@ -149,7 +193,6 @@ h1 {
 .status-message {
   color: #a1a1aa;
   font-size: 0.92rem;
-  margin-bottom: 1rem;
   max-width: 480px;
   text-align: center;
 }
@@ -161,5 +204,4 @@ h1 {
 .status-message.error {
   color: #ef4444;
   font-weight: 600;
-  margin-top: 25vh;
 }

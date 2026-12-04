@@ -3,25 +3,40 @@ const API_URL = "http://localhost:8080/api/tasks";
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
 const taskList = document.getElementById("task-list");
+const connectionBar = document.getElementById("connection-bar");
 const statusMessage = document.getElementById("status-message");
+const retryBtn = document.getElementById("retry-btn");
 const appContent = document.getElementById("app-content");
 
 let tasks = [];
+let lastRetryAction = fetchTasks;
 
 function setAppVisible(isVisible) {
   if (!appContent) return;
-  appContent.style.display = isVisible ? "" : "none";
+  appContent.classList.toggle("hidden", !isVisible);
 }
 
-function setStatus(message = "", isError = false) {
+function setConnectionBarVisible(isVisible) {
+  if (!connectionBar) return;
+  connectionBar.classList.toggle("hidden", !isVisible);
+}
+
+function setStatus(message = "", isError = false, retryAction = null) {
   if (!statusMessage) return;
   statusMessage.textContent = message;
   statusMessage.classList.toggle("error", Boolean(message && isError));
+
+  if (message) {
+    lastRetryAction = retryAction || fetchTasks;
+    setConnectionBarVisible(true);
+  } else {
+    setConnectionBarVisible(false);
+  }
 }
 
 async function fetchTasks() {
   setAppVisible(false);
-  setStatus("Connecting to server...");
+  setStatus("Connecting to server...", false, fetchTasks);
 
   try {
     const response = await fetch(API_URL);
@@ -36,7 +51,11 @@ async function fetchTasks() {
   } catch (error) {
     console.error("Error fetching tasks:", error);
     setAppVisible(false);
-    setStatus("Error: Unable to connect to the server at http://localhost:8080/api/tasks.", true);
+    setStatus(
+      "Error: Unable to connect to the server at http://localhost:8080/api/tasks.",
+      true,
+      fetchTasks
+    );
   }
 }
 
@@ -56,10 +75,16 @@ async function addTask(title) {
     const created = await response.json();
     tasks.push(created);
     setStatus("");
+    setAppVisible(true);
     renderTasks();
   } catch (error) {
     console.error("Error adding task:", error);
-    setStatus("Failed to add task. Check that the backend is running.", true);
+    setAppVisible(false);
+    setStatus(
+      "Failed to add task. Check that the backend is running.",
+      true,
+      () => addTask(cleanTitle)
+    );
   }
 }
 
@@ -74,10 +99,12 @@ async function toggleTask(id) {
     const updated = await response.json();
     tasks = tasks.map((task) => (task.id === id ? updated : task));
     setStatus("");
+    setAppVisible(true);
     renderTasks();
   } catch (error) {
     console.error("Error toggling task:", error);
-    setStatus("Failed to update task status.", true);
+    setAppVisible(false);
+    setStatus("Failed to update task status.", true, () => toggleTask(id));
   }
 }
 
@@ -91,10 +118,12 @@ async function deleteTask(id) {
     }
     tasks = tasks.filter((task) => task.id !== id);
     setStatus("");
+    setAppVisible(true);
     renderTasks();
   } catch (error) {
     console.error("Error deleting task:", error);
-    setStatus("Failed to delete task.", true);
+    setAppVisible(false);
+    setStatus("Failed to delete task.", true, () => deleteTask(id));
   }
 }
 
@@ -126,6 +155,19 @@ function renderTasks() {
     li.appendChild(span);
     li.appendChild(deleteBtn);
     taskList.appendChild(li);
+  });
+}
+
+if (retryBtn) {
+  retryBtn.addEventListener("click", async () => {
+    retryBtn.disabled = true;
+    retryBtn.textContent = "Retrying...";
+    try {
+      await lastRetryAction();
+    } finally {
+      retryBtn.disabled = false;
+      retryBtn.textContent = "Retry";
+    }
   });
 }
 

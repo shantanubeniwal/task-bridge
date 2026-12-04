@@ -7,7 +7,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <p id="status-message" class="status-message" aria-live="polite"></p>
+  <div id="connection-bar" class="connection-bar hidden" role="alert">
+    <p id="status-message" class="status-message" aria-live="polite"></p>
+    <button id="retry-btn" type="button" class="retry-btn">Retry</button>
+  </div>
 
   <div id="app-content">
     <main class="container">
