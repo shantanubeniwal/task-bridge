@@ -1,9 +1,6 @@
 package com.example.backend.controller;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,55 +15,50 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backend.model.Task;
+import com.example.backend.repository.TaskRepository;
 
 @RestController
 @RequestMapping("/api/tasks")
 @CrossOrigin(origins = "*")
 public class TaskController {
 
-    private final List<Task> tasks = Collections.synchronizedList(new ArrayList<>(List.of(
-            new Task(1L, "Build frontend UI", true),
-            new Task(2L, "Connect Java Spring Boot backend", false)
-    )));
+    private final TaskRepository taskRepository;
 
-    private final AtomicLong idGenerator = new AtomicLong(3L);
+    public TaskController(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
+    }
 
     @GetMapping
     public List<Task> getAllTasks() {
-        return tasks;
+        return taskRepository.findAll();
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task incoming) {
-        if (incoming.getTitle() == null || incoming.getTitle().isBlank()) {
+    public ResponseEntity<Task> createTask(@RequestBody Task task) {
+        if (task.getTitle() == null || task.getTitle().trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        Task created = new Task(
-                idGenerator.getAndIncrement(),
-                incoming.getTitle().trim(),
-                false
-        );
-        tasks.add(created);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        Task newTask = new Task(task.getTitle().trim(), false);
+        Task saved = taskRepository.save(newTask);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PatchMapping("/{id}/toggle")
     public ResponseEntity<Task> toggleTask(@PathVariable Long id) {
-        for (Task task : tasks) {
-            if (task.getId().equals(id)) {
-                task.setCompleted(!task.isCompleted());
-                return ResponseEntity.ok(task);
-            }
-        }
-        return ResponseEntity.notFound().build();
+        return taskRepository.findById(id)
+                .map(task -> {
+                    task.setCompleted(!task.isCompleted());
+                    return ResponseEntity.ok(taskRepository.save(task));
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        boolean removed = tasks.removeIf(task -> task.getId().equals(id));
-        if (removed) {
-            return ResponseEntity.noContent().build();
+        if (!taskRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.notFound().build();
+        taskRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
